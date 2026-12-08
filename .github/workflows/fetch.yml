@@ -18,14 +18,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Find tomorrow's date (UTC), which is the new date (Wellington, NZ)
+      - name: Find today's date (UTC), which is the new date (Wellington, NZ)
         id: today
-        run: echo "today=$(date --date 'tomorrow' +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+        run: echo "today=$(date --date 'today' +'%Y-%m-%d')" >> $GITHUB_OUTPUT
 
-      - name: Fetch Wordle JSON
-        id: fetch-wordle
+      - name: Find tomorrow's date (UTC), which is the new date (Wellington, NZ)
+        id: tomorrow
+        run: echo "tomorrow=$(date --date 'tomorrow' +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+        
+      - name: Fetch Today Wordle JSON
+        id: fetch-today-wordle
         run: |
           curl https://www.nytimes.com/svc/wordle/v2/${{ steps.today.outputs.today }}.json -o data/wordle/${{ steps.today.outputs.today }}.json
+
+      - name: Fetch Tomorrow Wordle JSON
+        id: fetch-tomorrow-wordle
+        run: |
+          curl https://www.nytimes.com/svc/wordle/v2/${{ steps.tomorrow.outputs.tomorrow }}.json -o data/wordle/${{ steps.tomorrow.outputs.tomorrow }}.json
 
       - name: Commit Changes
         uses: devops-infra/action-commit-push@master
